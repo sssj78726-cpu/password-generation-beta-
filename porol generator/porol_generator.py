@@ -24,7 +24,9 @@ class Show:
         if not self.hist:
             return('none history')
         return '\n'.join(self.hist)
-s = Show()
+    def delet_hist(self):
+        self.hist.clear()
+
 
 def check_straight(password):
     score = 0
@@ -32,11 +34,17 @@ def check_straight(password):
         score +=1
     if any(ch in simvols for ch in password):
         score += 1
-    if password not in ['12345678', 'qwerty123', 'password']:
+    if password not in ['12345678', 'qwerty123', 'password','ABSDEFGH','87654321','11111111','123123123','PaSsw0Rd','microsoft']:
         score += 1
-    if score >= 2:
-        return 'password is strong'
-    else:return ' bad password'
+    if  any (ch in nums for ch in password):
+        score +=1
+    if any(ch in big_letters for ch in password):
+        score +=1
+    if score <= 2:
+        return 'password is bad'
+    if score == 3:
+        return 'middle pasword'
+    else: return 'strong password'
 
 
 class Password: 
@@ -48,42 +56,39 @@ class Password:
             char.append(random.choice(letters + big_letters))
         password = ''.join(char)
         straight = check_straight(password)
-        return f'{password}, straight:{straight}'
         s.history_add(password)
         cursor.execute("INSERT INTO pss (password) VALUES (?)",(password,))
         conn.commit()
-        return password
+        return f'{password}, straight:{straight}'
     def gen_all(self):
         char = []
         for i in range(self.lenght):
             char.append(random.choice(letters + big_letters + nums + simvols ))
         password = ''.join(char)
         straight = check_straight(password)
-        return f'{password}, straight:{straight}'
         s.history_add(password)
         cursor.execute("INSERT INTO pss (password) VALUES (?)",(password,))
         conn.commit()
-        return password
+        return f'{password}, straight:{straight}'
     def gen_nums(self):
         char = []
         for i in range(self.lenght):
             char.append(random.choice(nums))
         password = ''.join(char)
         straight = check_straight(password)
-        return f'{password}, straight:{straight}'
         s.history_add(password)
         cursor.execute("INSERT INTO pss (password) VALUES (?)",(password,))
         conn.commit()
-        return password
+        return f'{password}, straight:{straight}'
 
-
+s = Show()
 root = tk.Tk()
 root.geometry('500x400')
 root.title('generation password')
 
 def gen():
     try:
-        s = Show()
+       
         p = Password()
         lenght = int(entry_lenght.get())
         if var.get() == 1:
@@ -105,6 +110,8 @@ label.pack()
 btn = tk.Button(root,text = 'generate',command=gen)
 btn.pack()
 
+btn2 = tk.Button(root,text = 'delete hist',command=s.delet_hist)
+btn2.pack()
 
 entry_lenght = tk.Entry(root)
 entry_lenght.pack()
