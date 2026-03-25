@@ -26,6 +26,19 @@ class Show:
         return '\n'.join(self.hist)
 s = Show()
 
+def check_straight(password):
+    score = 0
+    if len(password) >= 12:
+        score +=1
+    if any(ch in simvols for ch in password):
+        score += 1
+    if password not in ['12345678', 'qwerty123', 'password']:
+        score += 1
+    if score >= 2:
+        return 'password is strong'
+    else:return ' bad password'
+
+
 class Password: 
     def __init__(self):
         self.lenght = random.randint(8,16)
@@ -34,6 +47,8 @@ class Password:
         for i in range (self.lenght):
             char.append(random.choice(letters + big_letters))
         password = ''.join(char)
+        straight = check_straight(password)
+        return f'{password}, straight:{straight}'
         s.history_add(password)
         cursor.execute("INSERT INTO pss (password) VALUES (?)",(password,))
         conn.commit()
@@ -43,6 +58,8 @@ class Password:
         for i in range(self.lenght):
             char.append(random.choice(letters + big_letters + nums + simvols ))
         password = ''.join(char)
+        straight = check_straight(password)
+        return f'{password}, straight:{straight}'
         s.history_add(password)
         cursor.execute("INSERT INTO pss (password) VALUES (?)",(password,))
         conn.commit()
@@ -52,6 +69,8 @@ class Password:
         for i in range(self.lenght):
             char.append(random.choice(nums))
         password = ''.join(char)
+        straight = check_straight(password)
+        return f'{password}, straight:{straight}'
         s.history_add(password)
         cursor.execute("INSERT INTO pss (password) VALUES (?)",(password,))
         conn.commit()
@@ -85,6 +104,7 @@ label = tk.Label(root,text ='lenght password')
 label.pack()
 btn = tk.Button(root,text = 'generate',command=gen)
 btn.pack()
+
 
 entry_lenght = tk.Entry(root)
 entry_lenght.pack()
