@@ -1,0 +1,101 @@
+import random
+import sqlite3
+import tkinter as tk
+
+letters = 'abcdefghijklmnopqrstuvwxyz'
+big_letters = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ'
+nums = '0123456789'
+simvols = '!@#$%&?'
+
+
+
+conn = sqlite3.connect('pss.db')
+cursor = conn.cursor()
+cursor.execute('''CREATE TABLE IF NOT EXISTS pss(
+id INTEGER PRIMARY KEY,password TEXT)''')
+
+
+class Show:
+    def __init__(self):
+        self.hist =[]
+    def history_add(self,password):
+        self.hist.append(password)
+    def Show_hist(self):
+        if not self.hist:
+            return('none history')
+        return '\n'.join(self.hist)
+s = Show()
+
+class Password: 
+    def __init__(self):
+        self.lenght = random.randint(8,16)
+    def gen_letter(self):
+        char =[]
+        for i in range (self.lenght):
+            char.append(random.choice(letters + big_letters))
+        password = ''.join(char)
+        s.history_add(password)
+        cursor.execute("INSERT INTO pss (password) VALUES (?)",(password,))
+        conn.commit()
+        return password
+    def gen_all(self):
+        char = []
+        for i in range(self.lenght):
+            char.append(random.choice(letters + big_letters + nums + simvols ))
+        password = ''.join(char)
+        s.history_add(password)
+        cursor.execute("INSERT INTO pss (password) VALUES (?)",(password,))
+        conn.commit()
+        return password
+    def gen_nums(self):
+        char = []
+        for i in range(self.lenght):
+            char.append(random.choice(nums))
+        password = ''.join(char)
+        s.history_add(password)
+        cursor.execute("INSERT INTO pss (password) VALUES (?)",(password,))
+        conn.commit()
+        return password
+
+
+root = tk.Tk()
+root.geometry('500x400')
+root.title('generation password')
+
+def gen():
+    try:
+        s = Show()
+        p = Password()
+        lenght = int(entry_lenght.get())
+        if var.get() == 1:
+            result = p.gen_letter()
+        elif var.get() == 2:
+            result = p.gen_all()
+        elif var.get() == 3:
+            result = p.gen_nums()
+        elif var.get() == 4:
+            result = s.Show_hist()
+        else: result ='unkown choice'
+
+        label_result.config(text = result)
+    except Exception as e:
+        label_result.config(text = f'error: {e}')
+
+label = tk.Label(root,text ='lenght password')
+label.pack()
+btn = tk.Button(root,text = 'generate',command=gen)
+btn.pack()
+
+entry_lenght = tk.Entry(root)
+entry_lenght.pack()
+
+var = tk.IntVar()
+tk.Radiobutton(root, text = 'just letters', variable=var,value=1).pack()
+tk.Radiobutton(root, text = 'all', variable=var,value=2).pack()
+tk.Radiobutton(root, text = 'just nums', variable=var,value=3).pack()
+tk.Radiobutton(root, text = 'Show history', variable=var,value=4).pack()
+
+label_result = tk.Label(root, text = '')
+label_result.pack()
+root.mainloop()
+conn.close()
